@@ -1,0 +1,586 @@
+{% extends 'vc/base.html' %}
+
+{% block title %}Vice Chancellor Dashboard | KyU Staff Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold text-university-green mb-1">
+                <i class="bi bi-graph-up me-2"></i>Vice Chancellor Dashboard
+            </h2>
+            <p class="text-muted mb-0">University-wide performance monitoring and evaluation oversight</p>
+        </div>
+        
+        <div class="text-end mt-3 mt-md-0">
+            <span class="badge bg-university-green text-white me-2 p-2">
+                <i class="bi bi-building me-1"></i>University Overview
+            </span>
+            <span class="badge bg-university-gold text-white p-2">
+                <i class="bi bi-person-circle me-1"></i>Vice Chancellor
+            </span>
+        </div>
+    </div>
+
+    <!-- Dashboard Stats -->
+    <div class="row g-4 mb-4">
+
+        <!-- Departments -->
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 text-center bg-university-green text-white">
+                <div class="card-body py-4">
+                    <i class="bi bi-buildings fs-1 mb-2"></i>
+                    <h6 class="mb-1">Departments</h6>
+                    <h3 class="fw-bold mb-0">{{ total_departments|default:"0" }}</h3>
+                    <small>Academic & Administrative</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supervisors -->
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 text-center bg-university-green text-white">
+                <div class="card-body py-4">
+                    <i class="bi bi-person-badge fs-1 mb-2"></i>
+                    <h6 class="mb-1">Supervisors</h6>
+                    <h3 class="fw-bold mb-0">{{ total_supervisors|default:"0" }}</h3>
+                    <small>Department Heads</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Staff -->
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 text-center bg-university-gold text-white">
+                <div class="card-body py-4">
+                    <i class="bi bi-people-fill fs-1 mb-2"></i>
+                    <h6 class="mb-1">Total Staff</h6>
+                    <h3 class="fw-bold mb-0">{{ total_staff|default:"0" }}</h3>
+                    <small>All Staff Members</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Target Approvals -->
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 text-center bg-university-gold text-white">
+                <div class="card-body py-4">
+                    <i class="bi bi-clipboard-check fs-1 mb-2"></i>
+                    <h6 class="mb-1">Pending Targets</h6>
+                    <h3 class="fw-bold mb-0">{{ pending_targets_count|default:"0" }}</h3>
+                    <small>Awaiting approval</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approved Targets -->
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 text-center bg-university-green text-white">
+                <div class="card-body py-4">
+                    <i class="bi bi-check-circle fs-1 mb-2"></i>
+                    <h6 class="mb-1">Approved Targets</h6>
+                    <h3 class="fw-bold mb-0">{{ approved_targets_count|default:"0" }}</h3>
+                    <small>Already approved</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Target Completion -->
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 text-center bg-university-green text-white">
+                <div class="card-body py-4">
+                    <i class="bi bi-percent fs-1 mb-2"></i>
+                    <h6 class="mb-1">Targets Approval Rate</h6>
+                    <h3 class="fw-bold mb-0">{{ target_approval_rate|default:"0" }}%</h3>
+                    <small>Approval progress</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Current Period Status -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-university-green text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-calendar-range me-2"></i>Current Evaluation Period
+                    </h5>
+                    {% if current_period and current_period.is_active %}
+                    <span class="badge bg-success bg-opacity-25 text-success">
+                        <i class="bi bi-circle-fill me-1"></i>Active
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger bg-opacity-25 text-danger">
+                        <i class="bi bi-circle-fill me-1"></i>Inactive
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if current_period %}
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <h4 class="fw-bold text-university-green">{{ current_period.name }}</h4>
+                            <small class="text-muted">Period Name</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h5 class="fw-bold">{{ current_period.start_date|date:"M d, Y" }}</h5>
+                            <small class="text-muted">Start Date</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h5 class="fw-bold">{{ current_period.end_date|date:"M d, Y" }}</h5>
+                            <small class="text-muted">End Date</small>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-end">
+                                <span class="badge bg-warning bg-opacity-25 text-warning p-2">
+                                    <i class="bi bi-clock me-1"></i>Targets Pending: {{ pending_targets_count|default:"0" }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-calendar-x fs-1 text-muted mb-3"></i>
+                        <h5 class="text-muted mb-2">No Active Evaluation Period</h5>
+                        <p class="text-muted mb-0">Please contact HR to set up an active evaluation period.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Targets Approval Section -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-university-green text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clipboard-check me-2"></i>Performance Targets Awaiting Approval
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_targets %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Staff Name</th>
+                                        <th>Role</th>
+                                        <th>Department</th>
+                                        <th>Target Description</th>
+                                        <th>Submitted</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for target in pending_targets|slice:":5" %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ target.staff_name }}</strong>
+                                            {% if target.staff_role == 'Supervisor' %}
+                                                <span class="badge bg-info ms-1">Supervisor</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ target.staff_role }}</td>
+                                        <td>{{ target.department }}</td>
+                                        <td>
+                                            <small>{{ target.description|truncatechars:60 }}</small>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ target.submitted_at|timesince }} ago</small>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'vc:vc_target_detail' target_type=target.target_type target_id=target.id %}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i> Review
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-3 text-center">
+                            <a href="{% url 'vc:vc_targets_approval' %}" class="btn btn-university-green">
+                                <i class="bi bi-clipboard-check me-1"></i> View All Pending Targets ({{ pending_targets_count }})
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-clipboard-check fs-1 text-success mb-3"></i>
+                            <h5 class="text-success mb-2">No Pending Targets</h5>
+                            <p class="text-muted mb-0">All performance targets have been approved.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Target Approvals -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-university-gold text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>Recent Target Approvals
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% if recent_approvals %}
+                            {% for approval in recent_approvals|slice:":5" %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0 py-3">
+                                <div>
+                                    <strong>{{ approval.staff_name }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ approval.description|truncatechars:40 }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <small class="text-muted">{{ approval.approved_at|timesince }} ago</small>
+                                    <br>
+                                    <span class="badge bg-success">Approved</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="bi bi-clock-history fs-1 text-muted mb-3"></i>
+                                <h6 class="text-muted mb-2">No Recent Approvals</h6>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'vc:vc_approved_targets' %}" class="btn btn-outline-university-gold btn-sm">
+                            <i class="bi bi-list-check me-1"></i> View All Approved
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3 text-university-green">
+                <i class="bi bi-lightning-fill me-2"></i>Quick Actions
+            </h5>
+        </div>
+
+        <!-- 1. Approve Targets -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 p-4 text-center action-card bg-university-green text-white h-100">
+                <i class="bi bi-clipboard-check fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">Approve Targets</h6>
+                <p class="small mb-3 opacity-90">Review and approve performance targets for all staff.</p>
+                <a href="{% url 'vc:vc_targets_approval' %}" class="btn btn-light btn-sm px-3 fw-semibold">
+                    <i class="bi bi-check-circle me-1"></i> Review Targets
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. Evaluate Supervisors -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 p-4 text-center action-card bg-university-green text-white h-100">
+                <i class="bi bi-person-check fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">Evaluate Supervisors</h6>
+                <p class="small mb-3 opacity-90">Review and evaluate department heads and supervisors.</p>
+                <a href="{% url 'vc:vc_evaluate_supervisor_list' %}" class="btn btn-light btn-sm px-3 fw-semibold">
+                    <i class="bi bi-pencil-square me-1"></i>Start Evaluating
+                </a>
+            </div>
+        </div>
+
+        <!-- 3. View Approved Targets -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 p-4 text-center action-card bg-university-gold text-white h-100">
+                <i class="bi bi-file-earmark-check fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">Approved Targets</h6>
+                <p class="small mb-3 opacity-90">View all approved performance targets.</p>
+                <a href="{% url 'vc:vc_approved_targets' %}" class="btn btn-light btn-sm px-3 fw-semibold">
+                    <i class="bi bi-list-check me-1"></i>View Approved
+                </a>
+            </div>
+        </div>
+
+        <!-- 4. Department Performance -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 p-4 text-center action-card bg-university-gold text-white h-100">
+                <i class="bi bi-trophy fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">Department Rankings</h6>
+                <p class="small mb-3 opacity-90">View department performance rankings and scores.</p>
+                <a href="{% url 'vc:vc_department_overview' %}" class="btn btn-light btn-sm px-3 fw-semibold">
+                    <i class="bi bi-award me-1"></i>View Rankings
+                </a>
+            </div>
+        </div>
+
+        <!-- 5. View Reports -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 p-4 text-center action-card bg-university-green text-white h-100">
+                <i class="bi bi-file-earmark-text fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">View Reports</h6>
+                <p class="small mb-3 opacity-90">Access comprehensive evaluation reports and analytics.</p>
+                <a href="{% url 'vc:vc_download_department_report' %}" class="btn btn-light btn-sm px-3 fw-semibold">
+                    <i class="bi bi-eye me-1"></i>View Reports
+                </a>
+            </div>
+        </div>
+
+        <!-- 6. Export Data -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 p-4 text-center action-card bg-university-green text-white h-100">
+                <i class="bi bi-download fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">Export Data</h6>
+                <p class="small mb-3 opacity-90">Download evaluation data for external analysis.</p>
+                <a href="{% url 'vc:vc_download_department_report' %}" class="btn btn-light btn-sm px-3 fw-semibold">
+                    <i class="bi bi-file-earmark-arrow-down me-1"></i>Export
+                </a>
+            </div>
+        </div>
+
+        <!-- 7. Search Staff -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 p-4 text-center action-card bg-university-gold text-white h-100">
+                <i class="bi bi-search fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">Search Personnel</h6>
+                <p class="small mb-3 opacity-90">Find staff and supervisors across all departments.</p>
+                <a href="{% url 'vc:vc_search_staff' %}" class="btn btn-light btn-sm px-3 fw-semibold">
+                    <i class="bi bi-search me-1"></i>Search Now
+                </a>
+            </div>
+        </div>
+
+        <!-- 8. Target Statistics -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 p-4 text-center action-card bg-gradient-info text-white h-100">
+                <i class="bi bi-bar-chart fs-2 mb-3"></i>
+                <h6 class="fw-bold mb-2">Target Statistics</h6>
+                <p class="small mb-3 opacity-90">View target approval statistics and metrics.</p>
+                <a href="{% url 'vc:vc_approved_targets' %}" class="btn btn-light btn-sm px-3 fw-semibold">
+                    <i class="bi bi-graph-up me-1"></i>View Stats
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Targets Status Overview -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-university-green text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clipboard-data me-2"></i>Targets Status Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% if targets_summary %}
+                            {% for summary in targets_summary %}
+                            <div class="col-md-4 mb-4">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <div>
+                                                <h6 class="fw-bold mb-1">{{ summary.department|truncatechars:30 }}</h6>
+                                                <small class="text-muted">{{ summary.staff_count }} staff members</small>
+                                            </div>
+                                            <div>
+                                                <span class="badge {% if summary.pending_targets == 0 %}bg-success{% else %}bg-warning{% endif %} p-2">
+                                                    {{ summary.pending_targets }} pending
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-success" style="width: {{ summary.approval_rate }}%"></div>
+                                            <div class="progress-bar bg-warning" style="width: {{ summary.pending_rate }}%"></div>
+                                        </div>
+                                        <div class="d-flex justify-content-between mt-2">
+                                            <small class="text-success">
+                                                <i class="bi bi-check-circle"></i> {{ summary.approved_targets }} approved
+                                            </small>
+                                            <small class="text-warning">
+                                                <i class="bi bi-clock"></i> {{ summary.pending_targets }} pending
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-12 text-center py-5">
+                                <i class="bi bi-clipboard-data fs-1 text-muted mb-3"></i>
+                                <h5 class="text-muted mb-2">No Target Data Available</h5>
+                                <p class="text-muted mb-0">Target approval data will appear here.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Styling (same as before) -->
+<style>
+:root {
+    --university-green: #1e964f;
+    --university-gold: #c79b32;
+    --university-green-light: #2db56a;
+    --university-gold-light: #e0b64a;
+}
+
+.bg-university-green { background-color: var(--university-green) !important; }
+.bg-university-gold { background-color: var(--university-gold) !important; }
+.text-university-green { color: var(--university-green) !important; }
+.text-university-gold { color: var(--university-gold) !important; }
+.border-university-green { border-color: var(--university-green) !important; }
+.border-university-gold { border-color: var(--university-gold) !important; }
+
+.btn-university-green { 
+    background: linear-gradient(135deg, var(--university-green) 0%, var(--university-green-light) 100%);
+    border: none;
+    color: white !important;
+    font-weight: 600;
+}
+.btn-university-green:hover { 
+    background: linear-gradient(135deg, var(--university-green-light) 0%, var(--university-green) 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(30, 150, 79, 0.3);
+    color: white !important;
+}
+
+.btn-university-gold { 
+    background: linear-gradient(135deg, var(--university-gold) 0%, var(--university-gold-light) 100%);
+    border: none;
+    color: white !important;
+    font-weight: 600;
+}
+.btn-university-gold:hover { 
+    background: linear-gradient(135deg, var(--university-gold-light) 0%, var(--university-gold) 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(199, 155, 50, 0.3);
+    color: white !important;
+}
+
+.btn-outline-university-green {
+    color: var(--university-green);
+    border-color: var(--university-green);
+    background: transparent;
+}
+.btn-outline-university-green:hover {
+    background-color: var(--university-green);
+    color: white;
+    transform: translateY(-1px);
+}
+
+.btn-outline-university-gold {
+    color: var(--university-gold);
+    border-color: var(--university-gold);
+    background: transparent;
+}
+.btn-outline-university-gold:hover {
+    background-color: var(--university-gold);
+    color: white;
+    transform: translateY(-1px);
+}
+
+.card {
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+.action-card {
+    border: none;
+    transition: all 0.3s ease;
+}
+.action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2) !important;
+}
+
+.progress-bar.bg-university-green { background-color: var(--university-green) !important; }
+.progress-bar.bg-university-gold { background-color: var(--university-gold) !important; }
+
+.progress {
+    border-radius: 10px;
+    overflow: hidden;
+}
+.progress-bar {
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+.badge {
+    font-size: 0.85rem;
+}
+.table-warning {
+    background-color: rgba(199, 155, 50, 0.1);
+}
+.table-success {
+    background-color: rgba(30, 150, 79, 0.1);
+}
+
+.btn-light {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--university-green) !important;
+    font-weight: 600;
+}
+.btn-light:hover {
+    background: white;
+    color: var(--university-green) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: fadeInUp 0.6s ease-out;
+    animation-fill-mode: both;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const observerOptions = {
+        threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.animation = 'fadeInUp 0.6s ease-out';
+                observer.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.card').forEach(card => {
+        observer.observe(card);
+    });
+});
+</script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+{% endblock %}

@@ -1,0 +1,552 @@
+{% extends 'vc/base.html' %}
+
+{% block title %}{{ department.name }} Staff - Vice Chancellor Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Header Section -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-users text-primary mr-2"></i>{{ department.name }}
+            </h1>
+            <p class="text-muted mb-0">Staff members and evaluation status</p>
+        </div>
+        <div>
+            <a href="{% url 'vc:vc_department_overview' %}" class="btn btn-outline-secondary mr-2">
+                <i class="fas fa-arrow-left mr-1"></i>Back to Departments
+            </a>
+            <a href="{% url 'vc:vc_download_department_report' department.id %}" class="btn btn-primary">
+                <i class="fas fa-download mr-1"></i>Download Report
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow-sm h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Staff
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_staff }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow-sm h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Evaluated
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ evaluated_staff_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow-sm h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Evaluation Rate
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ evaluation_rate|default:"0" }}%</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow-sm h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Average Score
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ avg_performance_score|floatformat:1|default:"0.0" }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-star fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Breakdown Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-pie mr-2"></i>Staff Composition
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="display-4 font-weight-bold text-primary mb-1">{{ supervisors_count }}</div>
+                            <small class="text-muted">Supervisors</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="display-4 font-weight-bold text-info mb-1">{{ regular_staff_count }}</div>
+                            <small class="text-muted">Regular Staff</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-calendar-alt mr-2"></i>Current Period
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if current_period %}
+                    <h5 class="font-weight-bold text-gray-800">{{ current_period.name }}</h5>
+                    <p class="mb-1 text-muted">
+                        <small>{{ current_period.start_date|date:"M d, Y" }} - {{ current_period.end_date|date:"M d, Y" }}</small>
+                    </p>
+                    <span class="badge badge-success">Active</span>
+                    {% else %}
+                    <div class="text-center py-2">
+                        <i class="fas fa-calendar-times fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">No active period</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body py-3">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-light border-right-0">
+                                        <i class="fas fa-search"></i>
+                                    </span>
+                                </div>
+                                <input type="text" id="searchInput" class="form-control" placeholder="Search staff...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="roleFilter" class="form-control">
+                                <option value="">All Roles</option>
+                                <option value="supervisor">Supervisors</option>
+                                <option value="teaching">Teaching Staff</option>
+                                <option value="non_teaching">Non-Teaching Staff</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="statusFilter" class="form-control">
+                                <option value="">All Status</option>
+                                <option value="evaluated">Evaluated</option>
+                                <option value="not_evaluated">Not Evaluated</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Staff Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-list-alt mr-2"></i>Staff Members
+                        <span class="badge badge-light ml-2">{{ total_staff }}</span>
+                    </h6>
+                    <div>
+                        <span class="badge badge-success mr-2">{{ evaluated_staff_count }} evaluated</span>
+                        <span class="badge badge-warning">{{ pending_count }} pending</span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if staff_data %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="staffTable">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="pl-4">Name & Details</th>
+                                    <th class="text-center">PF No.</th>
+                                    <th class="text-center">Role</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center">Evaluation</th>
+                                    <th class="text-center">Score</th>
+                                    <th class="text-center">Targets</th>
+                                    <th class="text-center pr-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for staff in staff_data %}
+                                <tr data-role="{{ staff.role_code }}" 
+                                    data-evaluated="{% if staff.is_evaluated %}evaluated{% else %}not_evaluated{% endif %}"
+                                    data-search="{{ staff.user.get_full_name|lower }} {{ staff.pf_number|lower|default:'' }}">
+                                    <td class="pl-4">
+                                        <div>
+                                            <div class="font-weight-bold">{{ staff.user.get_full_name }}</div>
+                                            <div class="text-muted small">
+                                                <span class="mr-3"><i class="fas fa-id-card mr-1"></i>{{ staff.pf_number|default:"N/A" }}</span>
+                                                <span>{{ staff.designation|default:"No designation" }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge badge-secondary">{{ staff.pf_number|default:"N/A" }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge {% if staff.role_code == 'supervisor' %}badge-info{% else %}badge-secondary{% endif %}">
+                                            {{ staff.role|title }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge {% if staff.is_active %}badge-success{% else %}badge-danger{% endif %}">
+                                            {% if staff.is_active %}Active{% else %}Inactive{% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        {% if staff.is_evaluated %}
+                                            <span class="badge badge-success">
+                                                <i class="fas fa-check-circle mr-1"></i>Evaluated
+                                                {% if staff.evaluation_count > 1 %}
+                                                <small class="text-white">({{ staff.evaluation_count }})</small>
+                                                {% endif %}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge badge-warning">
+                                                <i class="fas fa-clock mr-1"></i>Pending
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if staff.overall_score %}
+                                            {% with score=staff.overall_score|floatformat:1 %}
+                                            <span class="score-badge 
+                                                {% if score >= 80 %}score-excellent
+                                                {% elif score >= 70 %}score-good
+                                                {% elif score >= 60 %}score-average
+                                                {% else %}score-poor{% endif %}">
+                                                {{ score }}
+                                            </span>
+                                            {% endwith %}
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if staff.total_targets > 0 %}
+                                            <div class="d-flex flex-column align-items-center">
+                                                <div class="progress mb-1" style="height: 8px; width: 80px;">
+                                                    <div class="progress-bar 
+                                                        {% if staff.completion_rate >= 80 %}bg-success
+                                                        {% elif staff.completion_rate >= 60 %}bg-warning
+                                                        {% else %}bg-danger{% endif %}" 
+                                                         style="width: {{ staff.completion_rate|default:0 }}%">
+                                                    </div>
+                                                </div>
+                                                <small class="text-muted">{{ staff.approved_targets }}/{{ staff.total_targets }}</small>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">No targets</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center pr-4">
+                                        <div class="btn-group" role="group">
+                                            {% if staff.role_code == 'supervisor' %}
+                                                <!-- Supervisor Actions -->
+                                                {% if staff.is_evaluated %}
+                                                    <a href="{% url 'vc:vc_download_supervisor_report' staff.user.id %}" 
+                                                       class="btn btn-sm btn-outline-success" title="View Report">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a href="{% url 'vc:vc_evaluate_supervisor' staff.user.id %}" 
+                                                       class="btn btn-sm btn-outline-primary" title="Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                {% else %}
+                                                    <a href="{% url 'vc:vc_evaluate_supervisor' staff.user.id %}" 
+                                                       class="btn btn-sm btn-primary" title="Evaluate">
+                                                        <i class="fas fa-clipboard-check"></i>
+                                                    </a>
+                                                {% endif %}
+                                            {% else %}
+                                                <!-- Regular Staff Actions -->
+                                                {% if staff.is_evaluated %}
+                                                    <a href="{% url 'vc:vc_view_staff_results' staff.user.id %}" 
+                                                       class="btn btn-sm btn-outline-success" title="View Results">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                {% else %}
+                                                    <button class="btn btn-sm btn-outline-secondary" disabled title="Pending">
+                                                        <i class="fas fa-clock"></i>
+                                                    </button>
+                                                {% endif %}
+                                            {% endif %}
+                                            
+                                            <!-- Quick View Button -->
+                                            <button class="btn btn-sm btn-outline-info" 
+                                                    onclick="viewStaffQuickInfo({{ staff.user.id }})" 
+                                                    title="Quick View">
+                                                <i class="fas fa-info-circle"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if staff_data.paginator.num_pages > 1 %}
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">
+                                    Showing {{ staff_data.start_index }} to {{ staff_data.end_index }} of {{ total_staff }} entries
+                                </small>
+                            </div>
+                            <nav>
+                                <ul class="pagination pagination-sm mb-0">
+                                    {% if staff_data.has_previous %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=1">&laquo;</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ staff_data.previous_page_number }}">Previous</a>
+                                        </li>
+                                    {% endif %}
+
+                                    <li class="page-item disabled">
+                                        <span class="page-link">
+                                            Page {{ staff_data.number }} of {{ staff_data.paginator.num_pages }}
+                                        </span>
+                                    </li>
+
+                                    {% if staff_data.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ staff_data.next_page_number }}">Next</a>
+                                        </li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ staff_data.paginator.num_pages }}">&raquo;</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-4x text-gray-300 mb-3"></i>
+                        <h4 class="text-gray-500">No Staff Members</h4>
+                        <p class="text-muted mb-4">There are no staff members in this department.</p>
+                        <a href="{% url 'vc:vc_department_overview' %}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left mr-1"></i> Back to Departments
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Info Modal -->
+<div class="modal fade" id="quickInfoModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Staff Information</h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="quickInfoContent">
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2">Loading information...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.score-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+    min-width: 60px;
+    text-align: center;
+}
+
+.score-excellent { background-color: #28a745; }
+.score-good { background-color: #17a2b8; }
+.score-average { background-color: #ffc107; color: #212529; }
+.score-poor { background-color: #dc3545; }
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+}
+
+.btn-group .btn {
+    border-radius: 4px !important;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+.progress {
+    background-color: #e9ecef;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .btn-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .btn-group .btn {
+        margin-bottom: 3px;
+        width: 100%;
+    }
+    
+    .table td, .table th {
+        padding: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .score-badge {
+        min-width: 50px;
+        font-size: 0.8rem;
+        padding: 3px 8px;
+    }
+}
+</style>
+
+<script>
+$(document).ready(function() {
+    // Initialize DataTable
+    $('#staffTable').DataTable({
+        "pageLength": 10,
+        "order": [[0, "asc"]],
+        "language": {
+            "search": "Search staff:",
+            "zeroRecords": "No matching staff found",
+            "info": "Showing _START_ to _END_ of _TOTAL_ staff",
+            "infoEmpty": "No staff available",
+            "infoFiltered": "(filtered from _MAX_ total staff)"
+        },
+        "columnDefs": [
+            { "orderable": false, "targets": [7] } // Actions column
+        ]
+    });
+
+    // Custom filtering
+    $('#searchInput').on('keyup', function() {
+        const table = $('#staffTable').DataTable();
+        table.search(this.value).draw();
+    });
+
+    $('#roleFilter, #statusFilter').on('change', function() {
+        const table = $('#staffTable').DataTable();
+        const roleVal = $('#roleFilter').val();
+        const statusVal = $('#statusFilter').val();
+        
+        $.fn.dataTable.ext.search.push(
+            function(settings, data, dataIndex) {
+                const row = table.row(dataIndex).node();
+                const rowRole = $(row).data('role') || '';
+                const rowEvaluated = $(row).data('evaluated') || '';
+                
+                const roleMatch = !roleVal || rowRole === roleVal;
+                const statusMatch = !statusVal || rowEvaluated === statusVal;
+                
+                return roleMatch && statusMatch;
+            }
+        );
+        
+        table.draw();
+        $.fn.dataTable.ext.search.pop(); // Remove filter for next draw
+    });
+
+    // Tooltips
+    $('[title]').tooltip({
+        trigger: 'hover',
+        placement: 'top'
+    });
+});
+
+function viewStaffQuickInfo(staffId) {
+    $('#quickInfoContent').html(`
+        <div class="text-center py-4">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Loading information...</p>
+        </div>
+    `);
+    
+    $('#quickInfoModal').modal('show');
+    
+    // Simulate API call - replace with actual API
+    setTimeout(() => {
+        // This is a placeholder - implement actual API call
+        $('#quickInfoContent').html(`
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle mr-2"></i>
+                Quick view functionality would load staff details here.
+                <br><br>
+                <strong>Staff ID:</strong> ${staffId}
+                <br>
+                <strong>Note:</strong> Implement actual API endpoint to fetch staff details.
+            </div>
+        `);
+    }, 500);
+}
+</script>
+{% endblock %}
